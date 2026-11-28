@@ -16,7 +16,7 @@ compiled with emscripten + Qt for WebAssembly (offscreen QPA), so the layout is 
 crespinl/webmscore (partitioncloud/webmscore lineage) rebased it onto v4.7.7; its src/engraving differs from
 upstream only in resource paths. Our patch: the same .otf fonts desktop embeds (Leland, Edwin, Bravura fallback,
 nothing else), MusicXML import settings at desktop defaults, and `setImportStyle()` = desktop `-S style.mss`.
-Licence: GPL-3 (MuseScore), accepted by the founder 2026-11-27.
+Licence: GPL-3 (MuseScore's licence; the engine, this recipe and the patch are published under it).
 """
 
 import os

@@ -14,6 +14,7 @@ The engine takes a MusicXML file and a style (`.mss`) and writes a PDF. Nothing 
 | `tools/mscore-wasm/patches/0001-sheetly-engrave.patch` | Our changes: the same `.otf` fonts desktop MuseScore 4.7.7 embeds (Leland, Leland Text, Edwin, Bravura as the fallback music font), DejaVu Sans as the text fallback, MusicXML import settings at desktop defaults, `setImportStyle()` (desktop `mscore -S style.mss`), `pageInkBottom()`, and the desktop PDF creator string. |
 | `tools/mscore-wasm/Dockerfile`, `build.sh` | The build: emscripten 4.0.7, Qt 6.10.2 `wasm_singlethread`, Node 24. |
 | `tools/mscore-wasm/modal_build.py` | The same build as we run it on [Modal](https://modal.com) (its image is built from the Dockerfile). |
+| `app/engine-page.js` | The script the app runs in the engine's page: it reads the three files, starts the engine and engraves the MusicXML it is sent (GPL-3, like the engine it drives). |
 | `style/sheetly-a4.mss` | The page style the app engraves with (A4, 15 mm margins, no first-system indent). |
 | `licenses/` | The licences of the fonts inside the engine's data file. |
 | `COPYING` | MuseScore's notice and the full GPL-3 text. |
@@ -38,8 +39,8 @@ its source is at https://download.qt.io/archive/qt/6.10/6.10.2/single/.
 
 ## In the app
 
-The app puts the three files in its bundle, loads them into a hidden WebView, and sends it MusicXML and the style
-above. If the engine cannot make a PDF, the app falls back to its own print path. Settings → Open-Source Licenses
+The app puts the three files in its bundle, loads them into a hidden WebView, runs `app/engine-page.js` in it, and
+sends it MusicXML and the style above. If the engine cannot make a PDF, the app falls back to its own print path. Settings → Open-Source Licenses
 in the app links here.
 
 ## Licence
@@ -53,7 +54,8 @@ ABSOLUTELY NO WARRANTY. You may redistribute and modify it under the terms of th
 - Fonts in the data file: Leland, Leland Text, Edwin, Bravura and Bravura Text (SIL Open Font License 1.1);
   DejaVu Sans (Bitstream Vera / Arev / DejaVu licence). See `licenses/`.
 
-The Sheetly app itself is not part of this work: it talks to the engine only by handing it a MusicXML file and a
-style and reading back a PDF.
+The script that runs in the engine's page and calls into it (`app/engine-page.js`) is published here under the GPL-3.
+The rest of the Sheetly app is not part of this work: it talks to that page only by messages, handing it a MusicXML
+file and a style and reading back a PDF.
 
 Questions, or a copy of this source on another medium: hello@trysheetly.com
