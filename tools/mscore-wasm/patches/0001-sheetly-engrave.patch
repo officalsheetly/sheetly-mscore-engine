@@ -1,0 +1,327 @@
+diff --git a/buildscripts/cmake/EmbedFiles.cmake b/buildscripts/cmake/EmbedFiles.cmake
+index 35d9bc53..7ae32673 100644
+--- a/buildscripts/cmake/EmbedFiles.cmake
++++ b/buildscripts/cmake/EmbedFiles.cmake
+@@ -11,56 +11,25 @@ else (EMBED_PRELOADS)
+ endif (EMBED_PRELOADS)
+ 
+ set(_preload_files
+-    fonts/musejazz/MuseJazzText.woff2
+-    fonts/campania/Campania.woff2
+-    fonts/edwin/Edwin-Roman.woff2
+-    fonts/edwin/Edwin-Bold.woff2
+-    fonts/edwin/Edwin-Italic.woff2
+-    fonts/edwin/Edwin-BdIta.woff2
+-    fonts/mscoreTab.woff2
+-    fonts/mscore-BC.woff2
+-    fonts/leland/LelandText.woff2
+-    fonts/bravura/BravuraText.woff2
+-    fonts/gootville/GootvilleText.woff2
+-    fonts/mscore/MScoreText.woff2
+-    fonts/petaluma/PetalumaText.woff2
+-    fonts/petaluma/PetalumaScript.woff2
+-    fonts/finalemaestro/FinaleMaestroText.woff2
+-    fonts/finalebroadway/FinaleBroadwayText.woff2
+-
+-    fonts/leland/Leland.woff2
++    # Sheetly: Leland + Edwin (+ Bravura fallback) as the .otf files desktop MuseScore 4.7.7 embeds
++    fonts/edwin/Edwin-Roman.otf
++    fonts/edwin/Edwin-Bold.otf
++    fonts/edwin/Edwin-Italic.otf
++    fonts/edwin/Edwin-BdIta.otf
++    fonts/leland/Leland.otf
++    fonts/leland/LelandText.otf
+     fonts/leland/metadata.json
+-
+-    fonts/bravura/Bravura.woff2
++    fonts/bravura/Bravura.otf
++    fonts/bravura/BravuraText.otf
+     fonts/bravura/metadata.json
+-    
+-    fonts/mscore/MScore.woff2
+-    fonts/mscore/metadata.json
+-
+-    fonts/gootville/Gootville.woff2
+-    fonts/gootville/metadata.json
+-
+-    fonts/musejazz/MuseJazz.woff2
+-    fonts/musejazz/metadata.json
+-
+-    fonts/petaluma/Petaluma.woff2
+-    fonts/petaluma/metadata.json
+-
+-    fonts/finalemaestro/FinaleMaestro.woff2
+-    fonts/finalemaestro/metadata.json
+-    fonts/finalebroadway/FinaleBroadway.woff2
+-    fonts/finalebroadway/metadata.json
++    # text fallback (copied in from Debian's fonts-dejavu-core by tools/mscore-wasm/modal_build.py)
++    fonts/dejavu/DejaVuSans.ttf
++    fonts/dejavu/DejaVuSans-Bold.ttf
+ 
+     fonts/smufl/glyphnames.json
+     fonts/smufl/ranges.json
+     fonts/fonts_tablature.xml
+     fonts/fonts_figuredbass.xml
+-
+-    fonts/FreeSans.woff2
+-    fonts/FreeSerif.woff2
+-    fonts/FreeSerifBold.woff2
+-    fonts/FreeSerifItalic.woff2
+-    fonts/FreeSerifBoldItalic.woff2
+ )
+ foreach(_file ${_preload_files})
+     set(WASM_LINK_FLAGS "${WASM_LINK_FLAGS} ${PRELOAD_TYPE_FLAG} ${MU_ROOT}/${_file}@/${_file}")
+diff --git a/src/engraving/engravingmodule.cpp b/src/engraving/engravingmodule.cpp
+index 97ccd10a..291ae856 100644
+--- a/src/engraving/engravingmodule.cpp
++++ b/src/engraving/engravingmodule.cpp
+@@ -174,11 +174,12 @@ void EngravingModule::onInit(const IApplication::RunMode&)
+ 
+         std::shared_ptr<IFontsDatabase> fdb = ioc()->resolve<IFontsDatabase>(moduleName());
+ 
++        // Sheetly: Leland + Edwin (+ Bravura, the fallback music font), the same .otf files as desktop 4.7.7
+         // Text
+-        fdb->addFont(FontDataKey(u"Edwin", false, false), "/fonts/edwin/Edwin-Roman.woff2");
+-        fdb->addFont(FontDataKey(u"Edwin", false, true), "/fonts/edwin/Edwin-Italic.woff2");
+-        fdb->addFont(FontDataKey(u"Edwin", true, false), "/fonts/edwin/Edwin-Bold.woff2");
+-        fdb->addFont(FontDataKey(u"Edwin", true, true), "/fonts/edwin/Edwin-BdIta.woff2");
++        fdb->addFont(FontDataKey(u"Edwin", false, false), "/fonts/edwin/Edwin-Roman.otf");
++        fdb->addFont(FontDataKey(u"Edwin", false, true), "/fonts/edwin/Edwin-Italic.otf");
++        fdb->addFont(FontDataKey(u"Edwin", true, false), "/fonts/edwin/Edwin-Bold.otf");
++        fdb->addFont(FontDataKey(u"Edwin", true, true), "/fonts/edwin/Edwin-BdIta.otf");
+ 
+         // MusicSymbol[Text]
+         auto addMusicFont = [this, fdb](const std::string& name, const FontDataKey& fontDataKey, const muse::io::path_t& filePath){
+@@ -186,36 +187,11 @@ void EngravingModule::onInit(const IApplication::RunMode&)
+             m_engravingfonts->addInternalFont(name, fontDataKey.family().id().toStdString(), filePath);
+         };
+ 
+-        addMusicFont("Bravura", FontDataKey(u"Bravura"), "/fonts/bravura/Bravura.woff2");
+-        fdb->addFont(FontDataKey(u"Bravura Text"), "/fonts/bravura/BravuraText.woff2");
+-        addMusicFont("Leland", FontDataKey(u"Leland"), "/fonts/leland/Leland.woff2");
+-        fdb->addFont(FontDataKey(u"Leland Text"), "/fonts/leland/LelandText.woff2");
+-        addMusicFont("Emmentaler", FontDataKey(u"MScore"), "/fonts/mscore/MScore.woff2");
+-        fdb->addFont(FontDataKey(u"MScore Text"), "/fonts/mscore/MScoreText.woff2");
+-        addMusicFont("Gonville", FontDataKey(u"Gootville"), "/fonts/gootville/Gootville.woff2");
+-        fdb->addFont(FontDataKey(u"Gootville Text"), "/fonts/gootville/GootvilleText.woff2");
+-        addMusicFont("MuseJazz", FontDataKey(u"MuseJazz"), "/fonts/musejazz/MuseJazz.woff2");
+-        fdb->addFont(FontDataKey(u"MuseJazz Text"), "/fonts/musejazz/MuseJazzText.woff2");
+-        addMusicFont("Petaluma", FontDataKey(u"Petaluma"),    "/fonts/petaluma/Petaluma.woff2");
+-        fdb->addFont(FontDataKey(u"Petaluma Text"), "/fonts/petaluma/PetalumaText.woff2");
+-        addMusicFont("Finale Maestro", FontDataKey(u"Finale Maestro"), "/fonts/finalemaestro/FinaleMaestro.woff2");
+-        fdb->addFont(FontDataKey(u"Finale Maestro Text"), "/fonts/finalemaestro/FinaleMaestroText.woff2");
+-        addMusicFont("Finale Broadway", FontDataKey(u"Finale Broadway"), "/fonts/finalebroadway/FinaleBroadway.woff2");
+-        fdb->addFont(FontDataKey(u"Finale Broadway Text"), "/fonts/finalebroadway/FinaleBroadwayText.woff2");
+-
+-        // Tabulature
+-        fdb->addFont(FontDataKey(u"FreeSerif"), "/fonts/FreeSerif.woff2");
+-        fdb->addFont(FontDataKey(u"FreeSerif", true, false), "/fonts/FreeSerifBold.woff2");
+-        fdb->addFont(FontDataKey(u"FreeSerif", false, true), "/fonts/FreeSerifItalic.woff2");
+-        fdb->addFont(FontDataKey(u"FreeSerif", true, true), "/fonts/FreeSerifBoldItalic.woff2");
+-        fdb->addFont(FontDataKey(u"FreeSans"), "/fonts/FreeSans.woff2");
+-        fdb->addFont(FontDataKey(u"MScoreTabulature"), "/fonts/mscoreTab.woff2");
+-
+-        // Figured Bass
+-        fdb->addFont(FontDataKey(u"MscoreBC"), "/fonts/mscore-BC.woff2");
+-
+-        // Roman Numeral Analysis
+-        fdb->addFont(FontDataKey(u"Campania"), "/fonts/campania/Campania.woff2");
++        addMusicFont("Bravura", FontDataKey(u"Bravura"), "/fonts/bravura/Bravura.otf");
++        fdb->addFont(FontDataKey(u"Bravura Text"), "/fonts/bravura/BravuraText.otf");
++        addMusicFont("Leland", FontDataKey(u"Leland"), "/fonts/leland/Leland.otf");
++        fdb->addFont(FontDataKey(u"Leland Text"), "/fonts/leland/LelandText.otf");
++
+ 
+         // Defaults
+         fdb->setDefaultFont(Font::Type::Unknown, FontDataKey(u"Edwin"));
+diff --git a/src/importexport/imagesexport/internal/pdfwriter.cpp b/src/importexport/imagesexport/internal/pdfwriter.cpp
+index 55a0d5cf..e7825073 100644
+--- a/src/importexport/imagesexport/internal/pdfwriter.cpp
++++ b/src/importexport/imagesexport/internal/pdfwriter.cpp
+@@ -150,7 +150,7 @@ Ret PdfWriter::writeList(const INotationPtrList& notations, io::IODevice& destin
+ void PdfWriter::preparePdfWriter(QPdfWriter& pdfWriter, const QString& title, const QSizeF& size) const
+ {
+     pdfWriter.setResolution(configuration()->exportPdfDpiResolution());
+-    pdfWriter.setCreator(QString("MuseScore Studio Version"));
++    pdfWriter.setCreator(QString("MuseScore Studio Version: 4.7.7")); // Sheetly: as desktop 4.7.7 writes it
+     pdfWriter.setTitle(title);
+     pdfWriter.setPageMargins(QMarginsF());
+     pdfWriter.setPageLayout(QPageLayout(QPageSize(size, QPageSize::Inch), QPageLayout::Orientation::Portrait, QMarginsF()));
+diff --git a/web-public/src/index.js b/web-public/src/index.js
+index be09a810..06b1cb89 100644
+--- a/web-public/src/index.js
++++ b/web-public/src/index.js
+@@ -128,6 +128,18 @@ class WebMscore {
+         return mscore
+     }
+ 
++    /**
++     * Sheetly: style file (.mss bytes) applied to every following MusicXML/MIDI import,
++     * exactly like desktop `mscore -S style.mss` (loaded before the file is read). Empty clears it.
++     * @param {Uint8Array} mss
++     */
++    static async setImportStyle(mss) {
++        await WebMscore.ready
++        const ptr = getTypedArrayPtr(mss)
++        Module.ccall('setImportStyle', null, ['number', 'number'], [ptr, mss.byteLength])
++        freePtr(ptr)
++    }
++
+     /**
+      * Load (CJK) fonts on demand
+      * @private
+diff --git a/web/main.cpp b/web/main.cpp
+index a48aa32a..36e2911e 100644
+--- a/web/main.cpp
++++ b/web/main.cpp
+@@ -32,6 +32,8 @@
+ #include "project/internal/notationreadersregister.h"
+ #include "project/internal/notationwritersregister.h"
+ #include "engraving/dom/excerpt.h"
++#include "engraving/dom/page.h"
++#include <cmath>
+ #include "engraving/editing/undo.h"
+ #include "engraving/editing/editexcerpt.h"
+ #include "engraving/engravingerrors.h"
+@@ -127,6 +129,7 @@ void _init(int argc, char** argv) {
+     auto mxlM = new iex::musicxml::MusicXmlModule();
+     mxlM->registerExports();
+     mxlM->resolveImports();
++    mxlM->onInit(IApplication::RunMode::ConsoleApp); // Sheetly: settings defaults as desktop (importLayout, importBreaks)
+     auto gpM = new iex::guitarpro::GuitarProModule();
+     gpM->registerExports();
+     gpM->resolveImports();
+@@ -170,36 +173,20 @@ bool _addFont(const char* fontPath) {
+  * (setting QT_QPA_FONTDIR to /fonts doesn't seem to be enough)
+  */
+ static void loadFonts() {
++    // Sheetly: only the fonts a MuseScore 4.7.7 part export uses, as the same .otf files desktop embeds
+     const char* embeddedFonts[] = {
+-        "/fonts/bravura/BravuraText.woff2",
+-        "/fonts/bravura/Bravura.woff2",
+-        "/fonts/campania/Campania.woff2",
+-        "/fonts/edwin/Edwin-BdIta.woff2",
+-        "/fonts/edwin/Edwin-Bold.woff2",
+-        "/fonts/edwin/Edwin-Italic.woff2",
+-        "/fonts/edwin/Edwin-Roman.woff2",
+-        "/fonts/finalebroadway/FinaleBroadwayText.woff2",
+-        "/fonts/finalebroadway/FinaleBroadway.woff2",
+-        "/fonts/finalemaestro/FinaleMaestroText.woff2",
+-        "/fonts/finalemaestro/FinaleMaestro.woff2",
+-        "/fonts/FreeSans.woff2",
+-        "/fonts/FreeSerifBoldItalic.woff2",
+-        "/fonts/FreeSerifBold.woff2",
+-        "/fonts/FreeSerifItalic.woff2",
+-        "/fonts/FreeSerif.woff2",
+-        "/fonts/gootville/GootvilleText.woff2",
+-        "/fonts/gootville/Gootville.woff2",
+-        "/fonts/leland/LelandText.woff2",
+-        "/fonts/leland/Leland.woff2",
+-        "/fonts/mscore-BC.woff2",
+-        "/fonts/mscore/MScoreText.woff2",
+-        "/fonts/mscore/MScore.woff2",
+-        "/fonts/mscoreTab.woff2",
+-        "/fonts/musejazz/MuseJazzText.woff2",
+-        "/fonts/musejazz/MuseJazz.woff2",
+-        "/fonts/petaluma/PetalumaScript.woff2",
+-        "/fonts/petaluma/PetalumaText.woff2",
+-        "/fonts/petaluma/Petaluma.woff2",
++        "/fonts/edwin/Edwin-Roman.otf",
++        "/fonts/edwin/Edwin-Bold.otf",
++        "/fonts/edwin/Edwin-Italic.otf",
++        "/fonts/edwin/Edwin-BdIta.otf",
++        "/fonts/leland/Leland.otf",
++        "/fonts/leland/LelandText.otf",
++        "/fonts/bravura/Bravura.otf",
++        "/fonts/bravura/BravuraText.otf",
++        // The text fallback for characters Edwin lacks (Vietnamese, Greek, Cyrillic, ...). Desktop takes it
++        // from the system (fontconfig's sans-serif: DejaVu Sans on Linux); here it is the only one there is.
++        "/fonts/dejavu/DejaVuSans.ttf",
++        "/fonts/dejavu/DejaVuSans-Bold.ttf",
+     };
+ 
+     int missedCount = 0;
+@@ -256,6 +243,22 @@ Ret _doLoad(engraving::EngravingProjectPtr proj, QString filePath, bool doLayout
+  * Load other file formats
+  * https://github.com/LibreScore/webmscore/blob/v4.0/src/project/internal/notationproject.cpp#L246-L291
+  */
++//! Sheetly: style file for imports (desktop: `mscore -S <style.mss>`), empty = none
++static QString s_importStylePath;
++
++void _setImportStyle(const char* data, const uint32_t size) {
++    if (!size) {
++        s_importStylePath.clear();
++        return;
++    }
++    QFile f("/import-style.mss");
++    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
++        f.write(data, size);
++        f.close();
++        s_importStylePath = "/import-style.mss";
++    }
++}
++
+ Ret _doImport(engraving::EngravingProjectPtr proj, QString filePath, bool doLayout) {
+     // Find import reader
+     std::string suffix = io::suffix(filePath.toStdString());
+@@ -271,6 +274,14 @@ Ret _doImport(engraving::EngravingProjectPtr proj, QString filePath, bool doLayo
+ 
+     // Read(import) master score
+     engraving::MasterScore* score = proj->masterScore();
++
++    // Sheetly: as NotationProject::doImport in 4.7.7: load the style, init the chord list, then read
++    if (!s_importStylePath.isEmpty()) {
++        io::File styleFile(s_importStylePath);
++        score->loadStyle(styleFile);
++    }
++    score->checkChordList();
++
+     Ret ret = scoreReader->read(score, filePath, options);
+     if (!ret.success()) {
+         return ret;
+@@ -587,6 +598,21 @@ WasmRes _savePdf(uintptr_t score_ptr, int excerptId) {
+     return WasmRes(data);
+ }
+ 
++/**
++ * Sheetly: the lowest ink on a page (Page::tbbox, every printable element), as millionths of the
++ * page height, for the imprint under the last system. 0 when the page does not exist.
++ */
++WasmRes _pageInkBottom(uintptr_t score_ptr, int pageIndex, int excerptId) {
++    MainScore score(score_ptr, excerptId);
++    const auto& pages = score->pages();
++    if (pageIndex < 0 || pageIndex >= (int)pages.size()) {
++        return WasmRes(0);
++    }
++    engraving::Page* page = pages.at(pageIndex);
++    RectF r = page->tbbox();
++    return WasmRes((int)std::lround(r.bottom() / page->height() * 1000000.0));
++}
++
+ /**
+  * export score as MIDI
+  */
+@@ -713,6 +739,11 @@ extern "C" {
+         return _addFont(fontPath);
+     };
+ 
++    EMSCRIPTEN_KEEPALIVE
++    void setImportStyle(const char* data, const uint32_t size) {
++        _setImportStyle(data, size);
++    };
++
+     EMSCRIPTEN_KEEPALIVE
+     WasmResBytes load(const char* format, const char* data, const uint32_t size, bool doLayout = true) {
+         return _load(format, data, size, doLayout);
+@@ -763,6 +794,11 @@ extern "C" {
+         return _savePdf(score_ptr, excerptId);
+     };
+ 
++    EMSCRIPTEN_KEEPALIVE
++    WasmResBytes pageInkBottom(uintptr_t score_ptr, int pageIndex, int excerptId = -1) {
++        return _pageInkBottom(score_ptr, pageIndex, excerptId);
++    };
++
+     EMSCRIPTEN_KEEPALIVE
+     WasmResBytes saveMidi(uintptr_t score_ptr, bool midiExpandRepeats, bool exportRPNs, int excerptId = -1) {
+         return _saveMidi(score_ptr, midiExpandRepeats, exportRPNs, excerptId);
