@@ -40,8 +40,8 @@ its source is at https://download.qt.io/archive/qt/6.10/6.10.2/single/.
 ## In the app
 
 The app puts the three files in its bundle, loads them into a hidden WebView, runs `app/engine-page.js` in it, and
-sends it MusicXML and the style above. If the engine cannot make a PDF, the app falls back to its own print path. Settings → Open-Source Licenses
-in the app links here.
+sends it MusicXML and the style above. If the engine cannot make a PDF, the app falls back to its own print path. The app's open-source licences
+page, [open-source-licenses](https://github.com/officalsheetly/open-source-licenses), links here.
 
 ## Licence
 
