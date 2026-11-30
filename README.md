@@ -1,8 +1,4 @@
-<p align="center">
-  <img src="assets/sheetly-icon.png" alt="Sheetly" width="96" height="96">
-</p>
-
-<h1 align="center">Sheetly MuseScore engine</h1>
+# Sheetly MuseScore engine
 
 The PDF export in the [Sheetly](https://www.trysheetly.com) iOS app is engraved by **MuseScore Studio 4.7.7**,
 compiled to WebAssembly and shipped inside the app. This repository is the complete corresponding source of that
